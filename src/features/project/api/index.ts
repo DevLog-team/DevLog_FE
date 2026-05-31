@@ -1,5 +1,48 @@
 import apiClient from '@/lib/api/client';
 
+export interface ProjectSummary {
+    projectId: number;
+    title: string;
+    description: string;
+    status: 'ACTIVE' | 'COMPLETED' | 'ARCHIVED';
+    endDate: string;
+    totalTaskCount: number;
+    completedTaskCount: number;
+    inProgressTaskCount: number;
+    progressRate: number;
+}
+
+interface PageInfo {
+    currentPage: number;
+    pageSize: number;
+    totalElements: number;
+    totalPages: number;
+    isFirst: boolean;
+    isLast: boolean;
+}
+
+interface GetProjectsParams {
+    title?: string;
+    status?: 'ALL' | 'ACTIVE' | 'COMPLETED' | 'ARCHIVED';
+    page?: number;
+    size?: number;
+    sort?: string;
+}
+
+interface GetProjectsResponse {
+    status: string;
+    body: {
+        content: ProjectSummary[];
+        pageInfo: PageInfo;
+    };
+    timestamp: string;
+}
+
+export async function getProjects(params: GetProjectsParams = {}): Promise<GetProjectsResponse> {
+    const response = await apiClient.get('/api/projects', { params });
+    return response.data;
+}
+
 interface CreateProjectRequest {
     title: string;
     description?: string;

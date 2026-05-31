@@ -1,108 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, Plus, ChevronLeft, ChevronRight } from 'lucide-react';
-import {
-    Folder,
-    Code2,
-    Calendar,
-    CheckCircle2,
-    Bug,
-    Rocket,
-} from 'lucide-react';
+import { Search, Plus, ChevronLeft, ChevronRight, Folder } from 'lucide-react';
 import { ProjectCard } from '@/features/project/components/project-card';
 import { ProjectCreateModal } from '@/features/project/components/project-create-modal';
-import type { Project } from '@/features/project/types';
-
-const MOCK_PROJECTS: Project[] = [
-    {
-        id: '1',
-        name: 'DevLog',
-        description: '개발자 협업 및 작업 관리를 위한 올인원 플랫폼 개발 프로젝트',
-        status: 'ACTIVE',
-        progress: 76,
-        totalTasks: 128,
-        completedTasks: 76,
-        inProgressTasks: 34,
-        dueDate: '2025. 06. 30',
-        dDay: 24,
-        icon: Folder,
-        iconColor: 'text-blue-600',
-        iconBg: 'bg-blue-50',
-    },
-    {
-        id: '2',
-        name: 'Portfolio API',
-        description: '포트폴리오 서비스의 백엔드 API 개발 프로젝트',
-        status: 'ACTIVE',
-        progress: 54,
-        totalTasks: 64,
-        completedTasks: 35,
-        inProgressTasks: 29,
-        dueDate: '2025. 07. 15',
-        dDay: 39,
-        icon: Code2,
-        iconColor: 'text-violet-600',
-        iconBg: 'bg-violet-50',
-    },
-    {
-        id: '3',
-        name: 'Study Tracker',
-        description: '학습 습관 추적 및 분석 웹 앱 개발 프로젝트',
-        status: 'ACTIVE',
-        progress: 32,
-        totalTasks: 45,
-        completedTasks: 14,
-        inProgressTasks: 31,
-        dueDate: '2025. 07. 31',
-        dDay: 55,
-        icon: Calendar,
-        iconColor: 'text-amber-600',
-        iconBg: 'bg-amber-50',
-    },
-    {
-        id: '4',
-        name: 'Team Wiki',
-        description: '팀 지식 공유를 위한 위키 시스템 구축 프로젝트',
-        status: 'COMPLETED',
-        progress: 100,
-        totalTasks: 28,
-        completedTasks: 28,
-        inProgressTasks: 0,
-        dueDate: '2025. 05. 20',
-        icon: CheckCircle2,
-        iconColor: 'text-green-600',
-        iconBg: 'bg-green-50',
-    },
-    {
-        id: '5',
-        name: 'Bug Tracker',
-        description: '버그 리포트 및 추적 시스템 개선 프로젝트',
-        status: 'COMPLETED',
-        progress: 100,
-        totalTasks: 36,
-        completedTasks: 36,
-        inProgressTasks: 0,
-        dueDate: '2025. 05. 05',
-        icon: Bug,
-        iconColor: 'text-red-500',
-        iconBg: 'bg-red-50',
-    },
-    {
-        id: '6',
-        name: 'Landing Page',
-        description: '신규 서비스 론칭을 위한 랜딩 페이지 제작',
-        status: 'COMPLETED',
-        progress: 100,
-        totalTasks: 18,
-        completedTasks: 18,
-        inProgressTasks: 0,
-        dueDate: '2025. 04. 18',
-        icon: Rocket,
-        iconColor: 'text-indigo-600',
-        iconBg: 'bg-indigo-50',
-    },
-];
+import { useProjects } from '@/features/project/hooks/use-projects';
 
 const STATUS_OPTIONS = [
     { value: 'all', label: '전체 상태' },
@@ -113,13 +15,19 @@ const STATUS_OPTIONS = [
 export default function ProjectsPage() {
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
+    const [page, setPage] = useState(0);
+    const [size, setSize] = useState(12);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
-    const filtered = MOCK_PROJECTS.filter((p) => {
-        const matchesSearch = p.name.toLowerCase().includes(search.toLowerCase());
-        const matchesStatus = statusFilter === 'all' || p.status === statusFilter;
-        return matchesSearch && matchesStatus;
+    const { data, isLoading, isError } = useProjects({
+        title: search || undefined,
+        status: statusFilter,
+        page,
+        size,
     });
+
+    const projects = data?.projects ?? [];
+    const pageInfo = data?.pageInfo;
 
     return (
         <>
@@ -137,7 +45,7 @@ export default function ProjectsPage() {
                             type="text"
                             placeholder="프로젝트 검색"
                             value={search}
-                            onChange={(e) => setSearch(e.target.value)}
+                            onChange={(e) => { setSearch(e.target.value); setPage(0); }}
                             className="h-10 w-60 rounded-xl border border-slate-200 bg-white pl-9 pr-4 text-sm text-slate-700 placeholder-slate-400 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/10"
                         />
                     </div>
@@ -145,7 +53,7 @@ export default function ProjectsPage() {
                     <div className="relative">
                         <select
                             value={statusFilter}
-                            onChange={(e) => setStatusFilter(e.target.value)}
+                            onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
                             className="h-10 appearance-none rounded-xl border border-slate-200 bg-white px-4 pr-9 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/10"
                         >
                             {STATUS_OPTIONS.map((opt) => (
@@ -158,42 +66,80 @@ export default function ProjectsPage() {
                     </div>
                 </div>
 
-                <button className="flex h-10 items-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-indigo-700"
-                        onClick={() => setIsModalOpen(true)}>
+                <button
+                    className="flex h-10 items-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-indigo-700"
+                    onClick={() => setIsModalOpen(true)}
+                >
                     <Plus className="h-4 w-4" />
                     프로젝트 생성
                 </button>
             </div>
 
-            {filtered.length > 0 ? (
+            {isLoading ? (
+                <div className="flex items-center justify-center py-20 text-slate-400">
+                    <p className="text-sm">불러오는 중...</p>
+                </div>
+            ) : isError ? (
+                <div className="flex items-center justify-center py-20 text-slate-400">
+                    <p className="text-sm">프로젝트를 불러오지 못했습니다.</p>
+                </div>
+            ) : projects.length > 0 ? (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                    {filtered.map((project) => (
+                    {projects.map((project) => (
                         <ProjectCard key={project.id} project={project} />
                     ))}
                 </div>
             ) : (
                 <div className="flex flex-col items-center justify-center py-20 text-slate-400">
                     <Folder className="mb-3 h-10 w-10" />
-                    <p className="text-sm">검색 결과가 없습니다.</p>
+                    <p className="text-sm">프로젝트가 없습니다.</p>
                 </div>
             )}
 
             <div className="mt-6 flex items-center justify-between">
-                <p className="text-sm text-slate-500">총 {MOCK_PROJECTS.length}개 프로젝트</p>
+                <p className="text-sm text-slate-500">
+                    총 {pageInfo?.totalElements ?? 0}개 프로젝트
+                </p>
                 <div className="flex items-center gap-2">
-                    <button className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50">
+                    <button
+                        disabled={pageInfo?.isFirst ?? true}
+                        onClick={() => setPage((p) => p - 1)}
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 disabled:opacity-40"
+                    >
                         <ChevronLeft className="h-4 w-4" />
                     </button>
-                    <button className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-sm font-semibold text-white">
-                        1
-                    </button>
-                    <button className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50">
+                    {Array.from({ length: pageInfo?.totalPages ?? 1 }, (_, i) => (
+                        <button
+                            key={i}
+                            onClick={() => setPage(i)}
+                            className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold transition ${
+                                page === i
+                                    ? 'bg-indigo-600 text-white'
+                                    : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                            }`}
+                        >
+                            {i + 1}
+                        </button>
+                    ))}
+                    <button
+                        disabled={pageInfo?.isLast ?? true}
+                        onClick={() => setPage((p) => p + 1)}
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 disabled:opacity-40"
+                    >
                         <ChevronRight className="h-4 w-4" />
                     </button>
                 </div>
-                <div className="flex items-center gap-2">
-                    <span className="text-sm text-slate-500">12개씩 보기</span>
-                    <ChevronRight className="h-3.5 w-3.5 rotate-90 text-slate-400" />
+                <div className="relative">
+                    <select
+                        value={size}
+                        onChange={(e) => { setSize(Number(e.target.value)); setPage(0); }}
+                        className="h-8 appearance-none rounded-lg border border-slate-200 bg-white pl-3 pr-8 text-sm text-slate-500 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/10"
+                    >
+                        {[6, 12, 24].map((n) => (
+                            <option key={n} value={n}>{n}개씩 보기</option>
+                        ))}
+                    </select>
+                    <ChevronRight className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rotate-90 text-slate-400" />
                 </div>
             </div>
         </div>

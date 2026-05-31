@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { X, ChevronDown, Calendar } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { createProject } from '@/features/project/api';
 
@@ -22,6 +23,7 @@ interface Props {
 }
 
 export function ProjectCreateModal({ onClose }: Props) {
+    const queryClient = useQueryClient();
     const {
         register,
         handleSubmit,
@@ -43,6 +45,7 @@ export function ProjectCreateModal({ onClose }: Props) {
             startDate: data.startDate,
             endDate: data.endDate || undefined,
         });
+        await queryClient.invalidateQueries({ queryKey: ['projects'] });
         onClose();
     };
 
