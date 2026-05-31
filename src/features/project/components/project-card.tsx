@@ -1,14 +1,30 @@
-import { MoreHorizontal, Calendar } from 'lucide-react';
+import { useRef, useState, useEffect } from 'react';
+import { MoreHorizontal, Calendar, Pencil, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import type { Project } from '../types';
 
 interface ProjectCardProps {
     project: Project;
+    onEdit?: () => void;
+    onDelete?: () => void;
 }
 
-export function ProjectCard({ project }: ProjectCardProps) {
+export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
     const isActive = project.status === 'ACTIVE';
     const Icon = project.icon;
+    const [menuOpen, setMenuOpen] = useState(false);
+    const menuRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!menuOpen) return;
+        const handleClickOutside = (e: MouseEvent) => {
+            if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+                setMenuOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, [menuOpen]);
 
     return (
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
@@ -24,9 +40,32 @@ export function ProjectCard({ project }: ProjectCardProps) {
                     </div>
                     <h3 className="text-sm font-bold text-slate-900">{project.name}</h3>
                 </div>
-                <button className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600">
-                    <MoreHorizontal className="h-4 w-4" />
-                </button>
+                <div ref={menuRef} className="relative">
+                    <button
+                        onClick={() => setMenuOpen((v) => !v)}
+                        className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+                    >
+                        <MoreHorizontal className="h-4 w-4" />
+                    </button>
+                    {menuOpen && (
+                        <div className="absolute right-0 top-8 z-10 w-36 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                            <button
+                                onClick={() => { setMenuOpen(false); onEdit?.(); }}
+                                className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-slate-700 transition hover:bg-slate-50"
+                            >
+                                <Pencil className="h-3.5 w-3.5 text-slate-400" />
+                                프로젝트 수정
+                            </button>
+                            <button
+                                onClick={() => { setMenuOpen(false); onDelete?.(); }}
+                                className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-red-500 transition hover:bg-red-50"
+                            >
+                                <Trash2 className="h-3.5 w-3.5" />
+                                프로젝트 삭제
+                            </button>
+                        </div>
+                    )}
+                </div>
             </div>
 
             <p className="mb-3 line-clamp-2 text-xs leading-relaxed text-slate-500">

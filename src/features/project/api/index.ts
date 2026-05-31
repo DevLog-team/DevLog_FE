@@ -61,3 +61,38 @@ export async function createProject(data: CreateProjectRequest): Promise<CreateP
     const response = await apiClient.post('/api/project', data);
     return response.data;
 }
+
+export async function deleteProject(projectId: number): Promise<void> {
+    await apiClient.delete(`/api/projects/${projectId}`);
+}
+
+export interface ProjectDetail {
+    projectId: number;
+    title: string;
+    description: string;
+    status: 'ACTIVE' | 'COMPLETED' | 'ARCHIVED';
+    startDate: string;
+    endDate: string;
+    memberCount: number;
+    totalTaskCount: number;
+    completedTaskCount: number;
+    inProgressTaskCount: number;
+    delayedTaskCount: number;
+}
+
+export async function getProject(projectId: number): Promise<ProjectDetail> {
+    const response = await apiClient.get(`/api/projects/${projectId}`);
+    return response.data.body;
+}
+
+interface UpdateProjectRequest {
+    title: string;
+    description?: string;
+    status: 'ACTIVE' | 'COMPLETED';
+    startDate: string;
+    endDate?: string;
+}
+
+export async function updateProject(projectId: number, data: UpdateProjectRequest): Promise<void> {
+    await apiClient.put(`/api/projects/${projectId}`, data);
+}
