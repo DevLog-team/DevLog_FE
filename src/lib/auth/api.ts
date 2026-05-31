@@ -11,3 +11,7 @@ export async function login(data: LoginRequest): Promise<AuthResponse> {
 export async function register(data: RegisterRequest): Promise<void> {
   await apiClient.post('/api/signup', data);
 }
+
+export async function logout(): Promise<void> {
+  await apiClient.post('/api/logout');
+}
