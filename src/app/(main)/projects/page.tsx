@@ -11,6 +11,7 @@ import {
     Rocket,
 } from 'lucide-react';
 import { ProjectCard } from '@/features/project/components/project-card';
+import { ProjectCreateModal } from '@/features/project/components/project-create-modal';
 import type { Project } from '@/features/project/types';
 
 const MOCK_PROJECTS: Project[] = [
@@ -112,6 +113,7 @@ const STATUS_OPTIONS = [
 export default function ProjectsPage() {
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     const filtered = MOCK_PROJECTS.filter((p) => {
         const matchesSearch = p.name.toLowerCase().includes(search.toLowerCase());
@@ -120,6 +122,7 @@ export default function ProjectsPage() {
     });
 
     return (
+        <>
         <div className="p-8">
             <div className="mb-6">
                 <h1 className="text-2xl font-bold text-slate-900">Projects</h1>
@@ -155,7 +158,8 @@ export default function ProjectsPage() {
                     </div>
                 </div>
 
-                <button className="flex h-10 items-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-indigo-700">
+                <button className="flex h-10 items-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-indigo-700"
+                        onClick={() => setIsModalOpen(true)}>
                     <Plus className="h-4 w-4" />
                     프로젝트 생성
                 </button>
@@ -193,5 +197,8 @@ export default function ProjectsPage() {
                 </div>
             </div>
         </div>
+
+        {isModalOpen && <ProjectCreateModal onClose={() => setIsModalOpen(false)} />}
+        </>
     );
 }
