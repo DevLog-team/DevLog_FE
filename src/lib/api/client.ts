@@ -15,7 +15,7 @@ apiClient.interceptors.request.use((config) => {
       .find((row) => row.startsWith('access_token='))
       ?.split('=')[1];
     if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+      config.headers.Authorization = `${token}`;
     }
   }
   return config;

@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { X, ChevronDown, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { createProject } from '@/features/project/api';
 
 const schema = z.object({
     name: z.string().min(1, '프로젝트명을 입력하세요'),
@@ -25,7 +26,7 @@ export function ProjectCreateModal({ onClose }: Props) {
         register,
         handleSubmit,
         watch,
-        formState: { errors },
+        formState: { errors, isSubmitting },
     } = useForm<FormValues>({
         resolver: zodResolver(schema),
         defaultValues: { status: 'ACTIVE', description: '' },
@@ -34,8 +35,14 @@ export function ProjectCreateModal({ onClose }: Props) {
     const description = watch('description') ?? '';
     const status = watch('status');
 
-    const onSubmit = (data: FormValues) => {
-        console.log('프로젝트 생성:', data);
+    const onSubmit = async (data: FormValues) => {
+        await createProject({
+            title: data.name,
+            description: data.description,
+            status: data.status,
+            startDate: data.startDate,
+            endDate: data.endDate || undefined,
+        });
         onClose();
     };
 
@@ -142,7 +149,9 @@ export function ProjectCreateModal({ onClose }: Props) {
                         <Button variant="outline" type="button" onClick={onClose}>
                             취소
                         </Button>
-                        <Button type="submit">생성</Button>
+                        <Button type="submit" disabled={isSubmitting}>
+                            {isSubmitting ? '생성 중...' : '생성'}
+                        </Button>
                     </div>
                 </form>
             </div>
