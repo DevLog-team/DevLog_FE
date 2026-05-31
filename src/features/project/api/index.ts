@@ -61,3 +61,7 @@ export async function createProject(data: CreateProjectRequest): Promise<CreateP
     const response = await apiClient.post('/api/project', data);
     return response.data;
 }
+
+export async function deleteProject(projectId: number): Promise<void> {
+    await apiClient.delete(`/api/projects/${projectId}`);
+}

@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { Search, Plus, ChevronLeft, ChevronRight, Folder } from 'lucide-react';
 import { ProjectCard } from '@/features/project/components/project-card';
 import { ProjectCreateModal } from '@/features/project/components/project-create-modal';
+import { ProjectDeleteModal } from '@/features/project/components/project-delete-modal';
 import { useProjects } from '@/features/project/hooks/use-projects';
+import type { Project } from '@/features/project/types';
 
 const STATUS_OPTIONS = [
     { value: 'all', label: '전체 상태' },
@@ -18,6 +20,7 @@ export default function ProjectsPage() {
     const [page, setPage] = useState(0);
     const [size, setSize] = useState(12);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [deleteTarget, setDeleteTarget] = useState<Project | null>(null);
 
     const { data, isLoading, isError } = useProjects({
         title: search || undefined,
@@ -86,7 +89,12 @@ export default function ProjectsPage() {
             ) : projects.length > 0 ? (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                     {projects.map((project) => (
-                        <ProjectCard key={project.id} project={project} />
+                        <ProjectCard
+                            key={project.id}
+                            project={project}
+                            onEdit={() => {}}
+                            onDelete={() => setDeleteTarget(project)}
+                        />
                     ))}
                 </div>
             ) : (
@@ -145,6 +153,13 @@ export default function ProjectsPage() {
         </div>
 
         {isModalOpen && <ProjectCreateModal onClose={() => setIsModalOpen(false)} />}
+        {deleteTarget && (
+            <ProjectDeleteModal
+                projectId={Number(deleteTarget.id)}
+                projectName={deleteTarget.name}
+                onClose={() => setDeleteTarget(null)}
+            />
+        )}
         </>
     );
 }
