@@ -1,7 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, Plus, ChevronLeft, ChevronRight, Folder } from 'lucide-react';
+import { Plus, ChevronLeft, ChevronRight, Folder } from 'lucide-react';
+import { Button } from '@ds/components/button';
+import { Select } from '@ds/components/select';
+import { SearchInput } from '@ds/components/search-input';
 import { ProjectCard } from '@/features/project/components/project-card';
 import { ProjectCreateModal } from '@/features/project/components/project-create-modal';
 import { ProjectDeleteModal } from '@/features/project/components/project-delete-modal';
@@ -44,40 +47,27 @@ export default function ProjectsPage() {
 
             <div className="mb-6 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                    <div className="relative">
-                        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                        <input
-                            type="text"
-                            placeholder="프로젝트 검색"
-                            value={search}
-                            onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-                            className="h-10 w-60 rounded-xl border border-slate-200 bg-white pl-9 pr-4 text-sm text-slate-700 placeholder-slate-400 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/10"
-                        />
-                    </div>
-
-                    <div className="relative">
-                        <select
-                            value={statusFilter}
-                            onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
-                            className="h-10 appearance-none rounded-xl border border-slate-200 bg-white px-4 pr-9 text-sm text-slate-700 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/10"
-                        >
-                            {STATUS_OPTIONS.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                </option>
-                            ))}
-                        </select>
-                        <ChevronRight className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rotate-90 text-slate-400" />
-                    </div>
+                    <SearchInput
+                        type="text"
+                        placeholder="프로젝트 검색"
+                        value={search}
+                        onChange={(e) => { setSearch(e.target.value); setPage(0); }}
+                        className="w-60"
+                    />
+                    <Select
+                        value={statusFilter}
+                        onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}
+                    >
+                        {STATUS_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>{opt.label}</option>
+                        ))}
+                    </Select>
                 </div>
 
-                <button
-                    className="flex h-10 items-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-indigo-700"
-                    onClick={() => setIsModalOpen(true)}
-                >
+                <Button onClick={() => setIsModalOpen(true)}>
                     <Plus className="h-4 w-4" />
                     프로젝트 생성
-                </button>
+                </Button>
             </div>
 
             {isLoading ? (
@@ -139,18 +129,15 @@ export default function ProjectsPage() {
                         <ChevronRight className="h-4 w-4" />
                     </button>
                 </div>
-                <div className="relative">
-                    <select
-                        value={size}
-                        onChange={(e) => { setSize(Number(e.target.value)); setPage(0); }}
-                        className="h-8 appearance-none rounded-lg border border-slate-200 bg-white pl-3 pr-8 text-sm text-slate-500 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/10"
-                    >
-                        {[6, 12, 24].map((n) => (
-                            <option key={n} value={n}>{n}개씩 보기</option>
-                        ))}
-                    </select>
-                    <ChevronRight className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rotate-90 text-slate-400" />
-                </div>
+                <Select
+                    value={size}
+                    onChange={(e) => { setSize(Number(e.target.value)); setPage(0); }}
+                    className="h-8 w-auto rounded-lg pl-3 text-slate-500"
+                >
+                    {[6, 12, 24].map((n) => (
+                        <option key={n} value={n}>{n}개씩 보기</option>
+                    ))}
+                </Select>
             </div>
         </div>
 

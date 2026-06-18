@@ -1,0 +1,1 @@
+export type { SearchInputProps } from '@ds/ui/search-input';

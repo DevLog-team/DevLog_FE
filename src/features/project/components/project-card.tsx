@@ -1,6 +1,8 @@
 import { useRef, useState, useEffect } from 'react';
 import { MoreHorizontal, Calendar, Pencil, Trash2 } from 'lucide-react';
-import { cn } from '@/lib/utils/cn';
+import { Card } from '@ds/components/card';
+import { Badge } from '@ds/components/badge';
+import { IconBox } from '@ds/components/icon-box';
 import type { Project } from '../types';
 
 interface ProjectCardProps {
@@ -11,7 +13,6 @@ interface ProjectCardProps {
 
 export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
     const isActive = project.status === 'ACTIVE';
-    const Icon = project.icon;
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
 
@@ -27,17 +28,10 @@ export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
     }, [menuOpen]);
 
     return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+        <Card>
             <div className="mb-3 flex items-start justify-between">
                 <div className="flex items-center gap-3">
-                    <div
-                        className={cn(
-                            'flex h-10 w-10 items-center justify-center rounded-xl',
-                            project.iconBg,
-                        )}
-                    >
-                        <Icon className={cn('h-5 w-5', project.iconColor)} />
-                    </div>
+                    <IconBox icon={project.icon} bg={project.iconBg} color={project.iconColor} size="sm" />
                     <h3 className="text-sm font-bold text-slate-900">{project.name}</h3>
                 </div>
                 <div ref={menuRef} className="relative">
@@ -73,16 +67,7 @@ export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
             </p>
 
             <div className="mb-3">
-                <span
-                    className={cn(
-                        'inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold',
-                        isActive
-                            ? 'bg-green-50 text-green-600'
-                            : 'bg-teal-50 text-teal-600',
-                    )}
-                >
-                    {project.status}
-                </span>
+                <Badge variant={isActive ? 'active' : 'completed'}>{project.status}</Badge>
             </div>
 
             <div className="mb-4">
@@ -112,13 +97,11 @@ export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
                 <span className="font-medium text-slate-600">
                     {project.dueDate}
                     {isActive && project.dDay !== undefined && (
-                        <span className="ml-1.5 text-slate-400">
-                            (D-{project.dDay})
-                        </span>
+                        <span className="ml-1.5 text-slate-400">(D-{project.dDay})</span>
                     )}
                 </span>
             </div>
-        </div>
+        </Card>
     );
 }
 

@@ -1,0 +1,1 @@
+export type { ModalSize, ModalProps } from '@ds/ui/modal';

@@ -7,8 +7,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Code2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button } from '@ds/components/button';
+import { Input } from '@ds/ui/input';
 import { login } from '@/lib/auth/api';
 import { useAuthStore } from '@/store/auth';
 

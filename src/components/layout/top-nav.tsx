@@ -5,7 +5,8 @@ import { Search, Bell, HelpCircle, ChevronDown, User, LogOut } from 'lucide-reac
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/auth';
 import { logout } from '@/lib/auth/api';
-import { Button } from '@/components/ui/button';
+import { Button } from '@ds/components/button';
+import { Modal } from '@ds/components/modal';
 
 export function TopNav() {
     const user = useAuthStore((s) => s.user);
@@ -100,24 +101,21 @@ export function TopNav() {
         </header>
 
         {showLogoutConfirm && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center">
-                <div className="absolute inset-0 bg-black/30" onClick={() => !isLoggingOut && setShowLogoutConfirm(false)} />
-                <div className="relative z-10 w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
-                    <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-red-50">
-                        <LogOut className="h-5 w-5 text-red-500" />
-                    </div>
-                    <h2 className="mb-1 text-base font-bold text-slate-900">로그아웃</h2>
-                    <p className="text-sm text-slate-500">정말 로그아웃 하시겠습니까?</p>
-                    <div className="mt-6 flex justify-end gap-3">
-                        <Button variant="outline" type="button" onClick={() => setShowLogoutConfirm(false)} disabled={isLoggingOut}>
-                            취소
-                        </Button>
-                        <Button variant="danger" type="button" onClick={handleLogout} disabled={isLoggingOut}>
-                            {isLoggingOut ? '로그아웃 중...' : '로그아웃'}
-                        </Button>
-                    </div>
+            <Modal onClose={() => !isLoggingOut && setShowLogoutConfirm(false)} size="sm">
+                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-red-50">
+                    <LogOut className="h-5 w-5 text-red-500" />
                 </div>
-            </div>
+                <h2 className="mb-1 text-base font-bold text-slate-900">로그아웃</h2>
+                <p className="text-sm text-slate-500">정말 로그아웃 하시겠습니까?</p>
+                <div className="mt-6 flex justify-end gap-3">
+                    <Button variant="outline" type="button" onClick={() => setShowLogoutConfirm(false)} disabled={isLoggingOut}>
+                        취소
+                    </Button>
+                    <Button variant="destructive" type="button" onClick={handleLogout} disabled={isLoggingOut}>
+                        {isLoggingOut ? '로그아웃 중...' : '로그아웃'}
+                    </Button>
+                </div>
+            </Modal>
         )}
         </>
     );

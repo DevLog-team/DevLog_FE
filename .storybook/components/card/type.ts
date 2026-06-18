@@ -1,0 +1,1 @@
+export type { CardSize, CardProps } from '@ds/ui/card';
