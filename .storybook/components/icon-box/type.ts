@@ -1,0 +1,1 @@
+export type { IconBoxSize, IconBoxProps } from '@ds/ui/icon-box';

@@ -7,8 +7,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Code2 } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Input } from '@ds/ui/input';
+import { Button } from '@ds/components/button';
 import { register as signUp } from '@/lib/auth/api';
 
 const schema = z

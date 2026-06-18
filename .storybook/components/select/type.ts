@@ -1,0 +1,1 @@
+export type { SelectProps } from '@ds/ui/select';

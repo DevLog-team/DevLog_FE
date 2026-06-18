@@ -1,0 +1,1 @@
+export type { BadgeVariant, BadgeProps } from '@ds/ui/badge';
